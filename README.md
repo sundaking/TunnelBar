@@ -6,6 +6,10 @@
 
 <p align="center">A lightweight native macOS menu bar manager for persistent <code>ssh -NT</code> port-forwarding tunnels configured in <code>~/.ssh/config</code>.</p>
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="TunnelBar menu" width="320">
+</p>
+
 - **Native Swift / AppKit** (`LSUIElement`, no Dock icon, ~25 MB RAM)
 - **Works with any `~/.ssh/config` host:** auto-discovers your `Host` entries and `LocalForward` ports—no manual LaunchAgent setup required
 - **Fast drop detection & auto-reconnect:** manages a dedicated `launchd` user agent (`ServerAliveInterval=5`, `ServerAliveCountMax=3`, `ThrottleInterval=10`)
@@ -61,6 +65,7 @@ open -a TunnelBar
 
 - **[ClamBar](https://github.com/sundaking/ClamBar)** — lightweight on-demand macOS menu bar wrapper for ClamAV + local SHA-256 VirusTotal hash lookup
 - **[GDriveBar](https://github.com/sundaking/GDriveBar)** — lightweight native macOS menu bar wrapper for mounting Google Drive via `rclone` + FUSE-T
+- **[PortBar](https://github.com/sundaking/PortBar)** — zero-dependency native macOS menu bar monitor and process killer for local listening TCP dev ports
 
 ## License
 
