@@ -1123,53 +1123,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let port = removable[popup.indexOfSelectedItem]
         let inSSH = ssh.contains(port)
+        let confirm = NSAlert()
+        confirm.messageText = "Remove port \(port)?"
+        confirm.informativeText = inSSH
+            ? "Deletes LocalForward \(port) from Host \(host) in ~/.ssh/config and reconnects the tunnel if running."
+            : "Removes this menu-only port (not listed in ~/.ssh/config)."
+        confirm.addButton(withTitle: "Remove")
+        confirm.addButton(withTitle: "Cancel")
+        guard confirm.runModal() == .alertFirstButtonReturn else { return }
 
-        enum RemoveChoice {
-            case hideMenuOnly
-            case removeFromSSHConfig
-        }
-        let choice: RemoveChoice
         if inSSH {
-            let actionAlert = NSAlert()
-            actionAlert.messageText = "Remove port \(port)"
-            actionAlert.informativeText =
-                "Hide in menu only keeps LocalForward in ~/.ssh/config. Removing from config deletes that line on Host \(host)."
-            actionAlert.addButton(withTitle: "Hide in menu only")
-            actionAlert.addButton(withTitle: "Also remove from ~/.ssh/config")
-            actionAlert.addButton(withTitle: "Cancel")
-            switch actionAlert.runModal() {
-            case .alertFirstButtonReturn:
-                choice = .hideMenuOnly
-            case .alertSecondButtonReturn:
-                choice = .removeFromSSHConfig
-            default:
-                return
-            }
-        } else {
-            let confirm = NSAlert()
-            confirm.messageText = "Remove port \(port)"
-            confirm.informativeText = "Removes this menu-only port (not listed in ~/.ssh/config)."
-            confirm.addButton(withTitle: "Remove")
-            confirm.addButton(withTitle: "Cancel")
-            guard confirm.runModal() == .alertFirstButtonReturn else { return }
-            choice = .hideMenuOnly
-        }
-
-        switch choice {
-        case .hideMenuOnly:
-            var prefs = portPrefs
-            if prefs.manualPorts.contains(port) {
-                prefs.manualPorts.removeAll { $0 == port }
-            } else if !prefs.hiddenPorts.contains(port) {
-                prefs.hiddenPorts.append(port)
-                prefs.hiddenPorts.sort()
-            }
-            prefs.portLabels.removeValue(forKey: port)
-            portPrefs = prefs
-            PortStore.save(prefs)
-            refreshMenuIfOpen()
-            refreshStatus()
-        case .removeFromSSHConfig:
             queue.async { [weak self] in
                 guard let self = self else { return }
                 if let err = self.removeLocalForward(port: port, host: host) {
@@ -1193,6 +1156,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     self.refreshStatus()
                 }
             }
+        } else {
+            var prefs = portPrefs
+            prefs.manualPorts.removeAll { $0 == port }
+            prefs.hiddenPorts.removeAll { $0 == port }
+            prefs.portLabels.removeValue(forKey: port)
+            portPrefs = prefs
+            PortStore.save(prefs)
+            refreshMenuIfOpen()
+            refreshStatus()
         }
     }
 

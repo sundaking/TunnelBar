@@ -18,7 +18,7 @@
   - Live local listening status (`●` / `○`) with one-click **Open in Browser** (`http://127.0.0.1:<port>`)
   - **Add Port…** inserts `LocalForward <port> 127.0.0.1:<port>` into `~/.ssh/config` (preserving `0600` permissions + automatic one-time `.bak` backup) and reconnects
   - **Rename Port…** assigns friendly menu labels (e.g., `Grafana (3000)`)
-  - **Remove Port…** hides from menu only or removes the `LocalForward` line from `~/.ssh/config`
+  - **Remove Port…** removes the `LocalForward` line from `~/.ssh/config` and reconnects the tunnel
   - **Local port-conflict detection:** flags `Port X in use (PID Y)` if another process holds a port
 - **Smart log viewer:** filters benign `channel open failed` noise (remote service stopped) while surfacing real SSH failures
 - **Optional disconnect notifications** (`UNUserNotificationCenter`), **Launch at Login** toggle, and single-instance `flock`
